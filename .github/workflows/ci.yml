@@ -1,0 +1,26 @@
+name: macOS checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Audit public source and history
+        run: ./scripts/audit-source.sh --history
+      - name: Core tests
+        run: ./scripts/test.sh
+      - name: Build release
+        run: swift build -c release
